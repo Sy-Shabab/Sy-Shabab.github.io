@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syed Shabab Haider — Systems &amp; Embedded Engineer</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind (CDN for this single-page experience) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: '#0A0A0A',
+            accent: '#22D3EE',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <!-- Custom JS -->
+  <script src="main.js" defer></script>
+</head>
+<body class="bg-background text-slate-100 overflow-x-hidden">
+  <!-- Loader -->
+  <div id="loader" class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6">
+    <div class="font-mono text-[10px] tracking-[0.35em] uppercase text-slate-500">Loading cinematic experience</div>
+    <div class="text-3xl md:text-5xl font-display tracking-[0.25em] text-white text-center">
+      <span class="text-accent">SYED</span> SHABAB
+    </div>
+    <div class="w-64 md:w-96 h-[2px] bg-slate-800 rounded-full overflow-hidden mt-6">
+      <div id="loader-bar" class="h-full w-0 bg-accent transition-all duration-100"></div>
+    </div>
+    <div id="loader-percent" class="font-mono text-[11px] tracking-[0.25em] uppercase text-slate-400 mt-2">0%</div>
+    <button id="enter-btn"
+      class="mt-6 px-6 py-2 rounded-full border border-accent/60 text-accent font-mono text-[11px] tracking-[0.25em] uppercase opacity-0 pointer-events-none transition duration-300 hover:bg-accent hover:text-black magnetic">
+      Enter Experience
+    </button>
+  </div>
+
+  <!-- Cursor spotlight -->
+  <div id="cursor-spotlight"></div>
+
+  <!-- Canvas background -->
+  <canvas id="hero-canvas"></canvas>
+  <!-- Vignette / overlay for readability -->
+  <div id="hero-overlay"
+    class="fixed inset-0 -z-5 pointer-events-none bg-gradient-to-b from-black/70 via-black/20 to-black/90"></div>
+
+  <!-- Top navigation -->
+  <header class="site-header fixed top-0 inset-x-0 z-30">
+    <div
+      class="max-w-6xl mx-auto px-6 md:px-10 lg:px-16 py-3 flex items-center justify-between gap-4 text-[11px] font-mono tracking-[0.25em] uppercase">
+      <a href="#scroll-hero" class="inline-flex items-center gap-2 group">
+        <span
+          class="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/60 border border-white/10 overflow-hidden">
+          <span
+            class="absolute inset-0 bg-gradient-to-tr from-accent/60 via-orange-500/40 to-amber-400/60 opacity-80 group-hover:opacity-100 transition"></span>
+          <span class="relative text-[11px] font-mono tracking-[0.25em] uppercase text-white">SH</span>
+        </span>
+        <span
+          class="hidden sm:inline-flex text-[10px] tracking-[0.30em] text-slate-300 group-hover:text-accent transition">
+          Syed&nbsp;Shabab&nbsp;Haider
+        </span>
+      </a>
+      <nav class="flex items-center gap-4 md:gap-6">
+        <a href="#experience"
+          class="nav-link text-[10px] font-mono tracking-[0.25em] uppercase text-slate-400 hover:text-accent transition">
+          Experience
+        </a>
+        <a href="#skills"
+          class="nav-link text-[10px] font-mono tracking-[0.25em] uppercase text-slate-400 hover:text-accent transition">
+          Skills
+        </a>
+        <a href="#background"
+          class="nav-link text-[10px] font-mono tracking-[0.25em] uppercase text-slate-400 hover:text-accent transition">
+          Background
+        </a>
+        <a href="#cta"
+          class="nav-link hidden sm:inline-flex text-[10px] font-mono tracking-[0.25em] uppercase text-slate-400 hover:text-accent transition">
+          Contact
+        </a>
+        <button id="theme-toggle" type="button"
+          class="relative inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-[10px] font-mono tracking-[0.25em] uppercase text-slate-300 hover:border-accent/70 hover:text-accent transition">
+          <span
+            class="theme-toggle-icon inline-flex h-4 w-4 rounded-full bg-gradient-to-tr from-slate-900 via-slate-700 to-slate-500 shadow-[0_0_10px_rgba(15,23,42,0.9)]"></span>
+          <span class="theme-toggle-label">Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="relative z-10">
+    <!-- Hero / Scroll sequence section -->
+    <section id="scroll-hero" class="relative h-[180vh]">
+      <div class="sticky top-0 min-h-screen flex items-center">
+        <div id="hero-inner"
+          class="w-full max-w-6xl mx-auto px-6 md:px-10 lg:px-16 py-8 flex flex-col md:flex-row gap-12 md:gap-16">
+          <!-- Identity Block (Left) -->
+          <div class="hero-left flex-1 flex flex-col justify-center space-y-6">
+            <p class="font-mono text-[10px] md:text-xs tracking-[0.45em] uppercase text-accent">
+              HEY, WELCOME TO THE WORLD OF
+            </p>
+            <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[0.9]">
+              <span class="block">SYED SHABAB</span>
+              <span class="block hero-title-accent">HAIDER</span>
+            </h1>
+
+            <div
+              class="hero-chips mt-4 flex flex-wrap gap-3 text-[10px] md:text-[11px] font-mono tracking-[0.18em] uppercase text-slate-300">
+              <div
+                class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-4 py-2 backdrop-blur-md">
+                <span class="text-accent">#01</span>
+                <span>Embedded Systems (Raspberry Pi 4 &amp; ESP32)</span>
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-4 py-2 backdrop-blur-md">
+                <span class="text-accent">#02</span>
+                <span>Flutter Development</span>
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-4 py-2 backdrop-blur-md">
+                <span class="text-accent">#03</span>
+                <span>Computer Vision (OpenCV)</span>
+              </div>
+              <div
+                class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-4 py-2 backdrop-blur-md">
+                <span class="text-accent">#04</span>
+                <span>Cloud Infrastructure (AWS)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value Proposition Block (Right) -->
+          <div class="hero-right flex-1 flex flex-col justify-center items-start md:items-end space-y-4 text-right">
+            <h2 class="font-sans text-lg md:text-xl lg:text-2xl font-semibold max-w-md">
+              Computer Engineering graduate building embedded, cloud and mobile systems that actually ship.
+            </h2>
+            <p class="text-sm md:text-base text-slate-300 max-w-md">
+              B.S. Computer Engineering at Bahria University, focused on embedded safety systems, AWS cloud
+              architecture, and Flutter — currently leading Auto Sentinel, a smart braking and driver-awareness system.
+            </p>
+            <div
+              class="pt-4 flex flex-col items-start md:items-end gap-2 text-[11px] font-mono tracking-[0.25em] uppercase text-slate-500">
+              <span class="inline-flex items-center gap-2">
+                <span class="inline-block h-px w-6 bg-accent"></span>
+                Bahria University · Computer Engineering
+              </span>
+              <span>Islamabad, Pakistan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience & Projects -->
+    <section id="experience" class="relative py-24 md:py-32 px-6 md:px-10 lg:px-16">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal-up mb-10">
+          <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-accent mb-3">Experience &amp; Projects</p>
+          <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold leading-tight">
+            Building Practical Systems<br />
+            For a Smarter Future.
+          </h2>
+        </div>
+
+        <div class="grid gap-6 md:gap-8 md:grid-cols-2">
+          <!-- Auto Sentinel -->
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">Auto Sentinel</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">Embedded · Final Year Project</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">Smart Braking &amp; Driver Awareness System</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-4">
+              An intelligent vehicle safety system using Hall Effect / IR sensors with a Raspberry Pi 4 to measure
+              real-time vehicle speed against GPS-based speed limits.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Triggers automatic braking with audio/visual alerts on overspeeding, and runs a camera-based driver
+              monitoring system for real-time drowsiness detection, surfaced through a Flutter app.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Raspberry Pi 4</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">ESP32</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">OpenCV</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Flutter</span>
+            </div>
+          </article>
+
+          <!-- Multi-Region Cloud Deployment -->
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">Cloud Infrastructure</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">AWS · Academic Project</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">Multi-Region Cloud Deployment</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-4">
+              Deployed a multi-region architecture on AWS using EC2, S3 and CloudWatch, designed around a Pilot
+              Light disaster recovery pattern.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Built VPC networking across regions and automated setup with Python and Bash scripting for
+              reproducible infrastructure.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">AWS EC2</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">S3</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">VPC</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">CloudWatch</span>
+            </div>
+          </article>
+
+          <!-- Traffic Congestion Analysis -->
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">Traffic Congestion Analysis</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">Computer Vision</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">Vehicle Detection &amp; Congestion Scoring</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-4">
+              A digital image processing solution built with Python and OpenCV to detect vehicles and analyze
+              road congestion from camera footage.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Frame-by-frame vehicle counting feeds a simple congestion score, demonstrating a lightweight
+              alternative to heavier traffic-sensor networks.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Python</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">OpenCV</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Image Processing</span>
+            </div>
+          </article>
+
+          <!-- IoT Systems -->
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">IoT Systems</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">ESP32 · RFID · Blynk</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">Smart Parking, RFID Attendance &amp; Water Monitoring</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-4">
+              A set of embedded IoT builds: an ESP32 and Blynk-based smart parking monitor, an RFID-based
+              attendance tracker, and a water tank level indicator.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Each system pairs low-cost sensors with cloud-connected dashboards to turn a physical reading
+              into a real-time, actionable alert.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">ESP32</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">RFID</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Blynk</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Professional Experience -->
+        <div class="grid gap-6 md:gap-8 md:grid-cols-2 mt-12">
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">Cavalier Dynamics (Pvt) Ltd</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">Java Developer Intern · Jul–Aug 2025</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">HR Payroll Module — Java Swing &amp; MySQL</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-3">
+              Built a complete HR Payroll Module with a Java Swing GUI backed by a MySQL database via JDBC.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-3">
+              Enforced salary rules so loan amounts never exceed monthly salary, validated combined deduction
+              edge cases to prevent negative salary scenarios, and blocked new loans for employees with an
+              existing active loan.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Java Swing</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">MySQL</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">JDBC</span>
+            </div>
+          </article>
+
+          <article class="glass-card reveal-up rounded-2xl p-6 md:p-7 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-mono tracking-[0.25em] uppercase text-accent">Academic &amp; Self-Directed</span>
+              <span class="text-[10px] font-mono tracking-[0.25em] uppercase text-slate-500">Hardware &amp; FPGA</span>
+            </div>
+            <h3 class="text-lg md:text-xl font-semibold mb-3">PCB Design &amp; Xilinx FPGA Work</h3>
+            <p class="text-sm md:text-[15px] text-slate-300 leading-relaxed mb-3">
+              Hands-on PCB design and soldering work alongside digital logic design on Xilinx FPGA platforms.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-3">
+              Complements the embedded systems work in Auto Sentinel and the IoT project set with lower-level
+              hardware fluency.
+            </p>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono tracking-[0.18em] uppercase text-slate-400">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">PCB Design</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Xilinx FPGA</span>
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-white/10">Soldering</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+      </div>
+    </section>
+
+    <!-- Visual Gallery -->
+    <section id="gallery" class="relative py-16 md:py-24 px-6 md:px-10 lg:px-16">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal-up mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-accent mb-3">Engineering Visuals</p>
+            <h2 class="font-display text-3xl md:text-4xl font-bold leading-tight">
+              A snapshot of the systems<br />
+              I love building.
+            </h2>
+          </div>
+          <p class="text-sm md:text-[15px] text-slate-300 max-w-md">
+            High-level looks at my embedded, cloud, and IoT work — the kind of product views hiring managers
+            expect to see when systems are ready for real users.
+          </p>
+        </div>
+
+        <div class="project-visuals">
+          <figure class="visual-card">
+            <svg class="visual-card-img" viewBox="0 0 960 600" role="img"
+              aria-label="Mock dashboard for Auto Sentinel showing live vehicle speed, GPS limit and drowsiness alert status.">
+              <defs>
+                <linearGradient id="sentinelGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a" />
+                  <stop offset="50%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+                <linearGradient id="sentinelAccent" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="100%" stop-color="#67e8f9" />
+                </linearGradient>
+              </defs>
+              <rect width="960" height="600" fill="url(#sentinelGradient)" rx="42" />
+              <rect x="56" y="64" width="180" height="26" rx="13" fill="#020617" opacity="0.85" />
+              <text x="76" y="82" fill="#e5e7eb" font-size="16" font-family="JetBrains Mono" letter-spacing="4">
+                AUTO SENTINEL
+              </text>
+              <rect x="56" y="120" width="848" height="2" fill="#111827" />
+              <rect x="76" y="150" width="220" height="220" rx="18" fill="#020617" opacity="0.85" />
+              <text x="100" y="178" fill="#9ca3af" font-size="10" font-family="JetBrains Mono" letter-spacing="3">
+                LIVE SPEED
+              </text>
+              <text x="100" y="230" fill="#e5e7eb" font-size="42" font-family="Space Grotesk">62</text>
+              <text x="100" y="255" fill="#67e8f9" font-size="12" font-family="JetBrains Mono">km/h · limit 60</text>
+              <rect x="100" y="290" width="172" height="10" rx="5" fill="url(#sentinelAccent)" />
+              <rect x="340" y="150" width="544" height="220" rx="22" fill="#020617" opacity="0.9" />
+              <rect x="360" y="180" width="504" height="6" rx="3" fill="#111827" />
+              <rect x="360" y="210" width="180" height="10" rx="5" fill="url(#sentinelAccent)" />
+              <rect x="360" y="236" width="260" height="10" rx="5" fill="#1f2937" />
+              <rect x="360" y="262" width="120" height="10" rx="5" fill="#1f2937" />
+              <circle cx="820" cy="192" r="10" fill="#22c55e" />
+              <text x="838" y="196" fill="#22c55e" font-size="11" font-family="JetBrains Mono" letter-spacing="3">
+                DRIVER OK
+              </text>
+              <text x="76" y="412" fill="#9ca3af" font-size="11" font-family="JetBrains Mono" letter-spacing="3">
+                GPS LIMIT · IR SENSOR · BRAKE TRIGGER
+              </text>
+            </svg>
+            <div class="visual-card-overlay"></div>
+            <figcaption class="visual-card-meta">
+              <span class="visual-tag">Embedded · Vehicle Safety</span>
+              <h3>Auto Sentinel Dashboard</h3>
+              <p>Concept UI for real-time speed, GPS limit comparison and driver-drowsiness monitoring.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <svg class="visual-card-img" viewBox="0 0 960 600" role="img"
+              aria-label="Cloud infrastructure diagram showing EC2, S3 and VPC across two regions with a Pilot Light DR path.">
+              <defs>
+                <linearGradient id="cloudGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#020617" />
+                  <stop offset="50%" stop-color="#111827" />
+                  <stop offset="100%" stop-color="#0b1120" />
+                </linearGradient>
+                <linearGradient id="cloudAccent" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="100%" stop-color="#0891b2" />
+                </linearGradient>
+              </defs>
+              <rect width="960" height="600" fill="url(#cloudGradient)" rx="42" />
+              <text x="76" y="90" fill="#e5e7eb" font-size="16" font-family="JetBrains Mono" letter-spacing="4">
+                MULTI-REGION AWS
+              </text>
+              <rect x="56" y="120" width="848" height="2" fill="#111827" />
+              <rect x="90" y="170" width="330" height="330" rx="20" fill="#020617" opacity="0.85" stroke="#1f2937" />
+              <text x="115" y="205" fill="#67e8f9" font-size="12" font-family="JetBrains Mono" letter-spacing="3">REGION · PRIMARY</text>
+              <rect x="115" y="230" width="120" height="60" rx="10" fill="url(#cloudAccent)" opacity="0.85" />
+              <text x="135" y="265" fill="#020617" font-size="13" font-family="JetBrains Mono">EC2</text>
+              <rect x="255" y="230" width="120" height="60" rx="10" fill="#1f2937" />
+              <text x="285" y="265" fill="#e5e7eb" font-size="13" font-family="JetBrains Mono">S3</text>
+              <rect x="115" y="310" width="260" height="50" rx="10" fill="#1f2937" />
+              <text x="140" y="340" fill="#9ca3af" font-size="12" font-family="JetBrains Mono">VPC NETWORKING</text>
+              <rect x="540" y="170" width="330" height="330" rx="20" fill="#020617" opacity="0.6" stroke="#1f2937" stroke-dasharray="6 6" />
+              <text x="565" y="205" fill="#67e8f9" font-size="12" font-family="JetBrains Mono" letter-spacing="3">REGION · PILOT LIGHT</text>
+              <rect x="565" y="230" width="120" height="60" rx="10" fill="#1f2937" />
+              <text x="600" y="265" fill="#9ca3af" font-size="13" font-family="JetBrains Mono">EC2</text>
+              <rect x="705" y="230" width="120" height="60" rx="10" fill="#1f2937" />
+              <text x="735" y="265" fill="#9ca3af" font-size="13" font-family="JetBrains Mono">S3</text>
+              <line x1="420" y1="260" x2="540" y2="260" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4" />
+              <text x="76" y="550" fill="#9ca3af" font-size="11" font-family="JetBrains Mono" letter-spacing="3">
+                EC2 · S3 · CLOUDWATCH · PILOT LIGHT DR
+              </text>
+            </svg>
+            <div class="visual-card-overlay"></div>
+            <figcaption class="visual-card-meta">
+              <span class="visual-tag">Cloud · AWS</span>
+              <h3>Multi-Region Deployment</h3>
+              <p>Two-region EC2/S3 topology with VPC networking and a Pilot Light disaster-recovery path.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <svg class="visual-card-img" viewBox="0 0 960 600" role="img"
+              aria-label="IoT network diagram showing ESP32 nodes for smart parking, RFID attendance and water level monitoring feeding a dashboard.">
+              <defs>
+                <linearGradient id="iotGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a" />
+                  <stop offset="50%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#020617" />
+                </linearGradient>
+              </defs>
+              <rect width="960" height="600" fill="url(#iotGradient)" rx="42" />
+              <text x="76" y="90" fill="#e5e7eb" font-size="16" font-family="JetBrains Mono" letter-spacing="4">
+                IOT NODE NETWORK
+              </text>
+              <rect x="56" y="120" width="848" height="2" fill="#111827" />
+              <circle cx="220" cy="260" r="46" fill="#020617" stroke="#22d3ee" stroke-width="2" />
+              <text x="220" y="255" fill="#67e8f9" font-size="10" font-family="JetBrains Mono" text-anchor="middle">PARKING</text>
+              <text x="220" y="272" fill="#9ca3af" font-size="9" font-family="JetBrains Mono" text-anchor="middle">ESP32 · BLYNK</text>
+              <circle cx="480" cy="180" r="46" fill="#020617" stroke="#22d3ee" stroke-width="2" />
+              <text x="480" y="175" fill="#67e8f9" font-size="10" font-family="JetBrains Mono" text-anchor="middle">RFID</text>
+              <text x="480" y="192" fill="#9ca3af" font-size="9" font-family="JetBrains Mono" text-anchor="middle">ATTENDANCE</text>
+              <circle cx="740" cy="260" r="46" fill="#020617" stroke="#22d3ee" stroke-width="2" />
+              <text x="740" y="255" fill="#67e8f9" font-size="10" font-family="JetBrains Mono" text-anchor="middle">WATER</text>
+              <text x="740" y="272" fill="#9ca3af" font-size="9" font-family="JetBrains Mono" text-anchor="middle">LEVEL SENSOR</text>
+              <circle cx="480" cy="420" r="58" fill="#020617" stroke="#67e8f9" stroke-width="2" />
+              <text x="480" y="415" fill="#e5e7eb" font-size="11" font-family="JetBrains Mono" text-anchor="middle">DASHBOARD</text>
+              <text x="480" y="432" fill="#9ca3af" font-size="9" font-family="JetBrains Mono" text-anchor="middle">CLOUD SYNC</text>
+              <line x1="256" y1="286" x2="440" y2="390" stroke="#22d3ee" stroke-width="1.5" opacity="0.6" />
+              <line x1="480" y1="226" x2="480" y2="362" stroke="#22d3ee" stroke-width="1.5" opacity="0.6" />
+              <line x1="704" y1="286" x2="520" y2="390" stroke="#22d3ee" stroke-width="1.5" opacity="0.6" />
+              <text x="76" y="550" fill="#9ca3af" font-size="11" font-family="JetBrains Mono" letter-spacing="3">
+                ESP32 · RFID · BLYNK · REAL-TIME ALERTS
+              </text>
+            </svg>
+            <div class="visual-card-overlay"></div>
+            <figcaption class="visual-card-meta">
+              <span class="visual-tag">IoT · Embedded</span>
+              <h3>Sensor Node Network</h3>
+              <p>Smart parking, RFID attendance and water-level nodes reporting into one cloud-synced dashboard.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Skills Grid -->
+    <section id="skills" class="relative py-20 md:py-28 px-6 md:px-10 lg:px-16">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal-up mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-accent mb-3">Technical Skills</p>
+            <h2 class="font-display text-3xl md:text-4xl font-bold leading-tight">
+              A full-stack mindset<br />
+              across silicon, cloud &amp; screen.
+            </h2>
+          </div>
+          <p class="text-sm md:text-[15px] text-slate-300 max-w-md">
+            From soldering a PCB to orchestrating a multi-region cloud deployment, I combine hardware fluency
+            with software execution.
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <!-- Languages -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent mb-4">Languages</h3>
+            <ul class="space-y-2 text-sm md:text-[15px] text-slate-200">
+              <li>Python</li>
+              <li>C / C++</li>
+              <li>Java</li>
+              <li>Dart</li>
+              <li>MATLAB</li>
+            </ul>
+          </div>
+
+          <!-- Mobile Development -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent mb-4">Mobile Development</h3>
+            <ul class="space-y-2 text-sm md:text-[15px] text-slate-200">
+              <li>Flutter (Cross-Platform)</li>
+              <li>REST APIs</li>
+              <li>UI / UX</li>
+            </ul>
+          </div>
+
+          <!-- Cloud & AWS -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent mb-4">Cloud &amp; AWS</h3>
+            <ul class="space-y-2 text-sm md:text-[15px] text-slate-200">
+              <li>EC2</li>
+              <li>S3</li>
+              <li>VPC</li>
+              <li>IAM</li>
+              <li>CloudWatch</li>
+              <li>Lambda</li>
+            </ul>
+          </div>
+
+          <!-- Embedded & Hardware -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent mb-4">Embedded &amp; Hardware</h3>
+            <ul class="space-y-2 text-sm md:text-[15px] text-slate-200">
+              <li>ESP32, Raspberry Pi 4</li>
+              <li>Arduino, Blynk, RFID</li>
+              <li>PCB Design &amp; Soldering</li>
+              <li>Xilinx FPGA</li>
+              <li>MySQL / JDBC</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education, Certifications & Honors -->
+    <section id="background" class="relative py-20 md:py-28 px-6 md:px-10 lg:px-16">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal-up mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.35em] uppercase text-accent mb-3">Profile</p>
+            <h2 class="font-display text-3xl md:text-4xl font-bold leading-tight">
+              Strong academic foundation,<br />
+              shipping real-world embedded systems.
+            </h2>
+          </div>
+          <p class="text-sm md:text-[15px] text-slate-300 max-w-md">
+            Computer Engineering graduate with hands-on experience across embedded systems, cloud,
+            mobile development and databases.
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+          <!-- Education -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10 flex flex-col gap-3">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent">Education</h3>
+            <div class="text-sm md:text-[15px] text-slate-200">
+              <p class="font-semibold">Bahria University</p>
+              <p>B.S. in Computer Engineering</p>
+              <p class="text-slate-400 text-xs mt-1">Islamabad, Pakistan · Sept 2022 – June 2026</p>
+              <p class="text-slate-300 text-xs mt-2">Graduated</p>
+            </div>
+          </div>
+
+          <!-- Certifications -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10 flex flex-col gap-3">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent">Certifications</h3>
+            <p class="text-xs text-slate-400 -mt-1 mb-1">Ministry of IT &amp; Telecom · DigiSkills.pk</p>
+            <ul class="space-y-2 text-sm md:text-[15px] text-slate-200">
+              <li>Digital Marketing</li>
+              <li>Freelancing</li>
+              <li>Graphic Designing</li>
+              <li>SEO</li>
+            </ul>
+          </div>
+
+          <!-- Honors & Awards -->
+          <div class="glass-card reveal-up rounded-2xl p-6 border border-white/10 flex flex-col gap-3">
+            <h3 class="text-sm font-mono tracking-[0.25em] uppercase text-accent">Honors &amp; Awards</h3>
+            <p class="text-sm md:text-[15px] text-slate-200">
+              PMYLP Laptop Winner (2025)
+            </p>
+            <p class="text-xs text-slate-400">
+              Awarded under the Prime Minister's Youth Laptop Programme, Government of Pakistan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="cta" class="relative py-24 md:py-32 px-6 md:px-10 lg:px-16 overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 opacity-60">
+        <div class="absolute inset-0 bg-radial from-accent/20 via-transparent to-transparent"></div>
+      </div>
+
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+        <p class="reveal-up font-mono text-[10px] tracking-[0.35em] uppercase text-accent mb-4">Let's Build</p>
+        <h2 class="reveal-up font-display text-3xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4">
+          Start Building Systems<br />
+          That Work in the Field.
+        </h2>
+        <p class="reveal-up text-sm md:text-base text-slate-300 max-w-2xl mx-auto mb-8">
+          Whether it's embedded safety systems, cloud infrastructure, or mobile interfaces, I'm interested in
+          collaborations that turn a working prototype into a system people can rely on.
+        </p>
+        <div class="reveal-up flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="mailto:syedshabab510@gmail.com?subject=Collaboration%20with%20Syed%20Shabab%20Haider"
+            class="magnetic inline-flex items-center justify-center rounded-full bg-accent text-black px-8 py-3 font-mono text-[11px] tracking-[0.25em] uppercase shadow-[0_0_35px_rgba(34,211,238,0.7)] hover:bg-[#67e8f9] transition">
+            Hire / Collaborate
+          </a>
+          <a
+            href="https://www.linkedin.com/in/syed-shabab-haider-222152322"
+            target="_blank"
+            rel="noreferrer"
+            class="magnetic inline-flex items-center justify-center rounded-full border border-accent/50 text-accent px-8 py-3 font-mono text-[11px] tracking-[0.25em] uppercase bg-black/40 hover:bg-accent hover:text-black transition">
+            View Full Profile
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer
+      class="border-t border-white/10 py-6 px-6 md:px-10 lg:px-16 text-xs text-slate-500 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="font-mono tracking-[0.25em] uppercase text-slate-500">
+        Syed Shabab <span class="text-accent">Haider</span>
+      </div>
+      <div class="text-[11px] font-mono tracking-[0.2em] uppercase text-slate-500">
+        © <span id="year"></span> Syed Shabab Haider. All rights reserved.
+      </div>
+      <div class="flex items-center gap-4 text-[11px] font-mono tracking-[0.25em] uppercase">
+        <a href="mailto:syedshabab510@gmail.com"
+          class="hover:text-accent transition">Email</a>
+        <a href="https://www.linkedin.com/in/syed-shabab-haider-222152322" target="_blank" rel="noreferrer"
+          class="hover:text-accent transition">LinkedIn</a>
+        <a href="#" target="_blank" rel="noreferrer"
+          class="hover:text-accent transition">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
